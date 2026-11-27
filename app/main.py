@@ -110,3 +110,13 @@ def generate(request: GenerateRequest):
         "security": security,
         "generation": generation,
     }
+
+
+from app.api.embeddings import router as embeddings_router
+
+app.include_router(embeddings_router)
+
+
+from app.api.embeddings import router as embeddings_router
+
+app.include_router(embeddings_router)
