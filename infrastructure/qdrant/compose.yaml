@@ -1,0 +1,22 @@
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.13.6
+    container_name: ai-security-qdrant
+
+    ports:
+      - "127.0.0.1:6333:6333"
+
+    environment:
+      QDRANT__SERVICE__API_KEY: "${QDRANT_API_KEY:?API key required}"
+      QDRANT__TELEMETRY_DISABLED: "true"
+
+    volumes:
+      - qdrant_data:/qdrant/storage
+
+    restart: unless-stopped
+
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  qdrant_data:
