@@ -1,0 +1,15 @@
+AWS Security Best Practices
+
+IAM roles provide temporary credentials to workloads.
+
+Security groups restrict inbound and outbound traffic.
+
+CloudTrail records AWS API activity for auditing.
+
+GuardDuty identifies suspicious activity within
+AWS environments.
+
+AWS KMS provides encryption key management.
+
+Infrastructure should follow least privilege
+and defense-in-depth principles.

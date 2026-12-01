@@ -194,3 +194,129 @@ Day 8 - Secure Document Ingestion:
 - Embedding model compatibility.
 - Document poisoning prevention.
 - Secure ingestion into Qdrant.
+
+
+## Day 8 - Secure Document Ingestion
+
+### Objective
+
+Implement a security-focused document ingestion pipeline
+for a multi-tenant Retrieval-Augmented Generation platform.
+
+### Architecture
+
+Document Upload
+    -> Document Validation
+    -> Security Scanner
+    -> Secure Chunking
+    -> Embedding Token Guard
+    -> Pinned Local Embedding Model
+    -> Vector Validation
+    -> Qdrant Batch Storage
+
+### Implemented Security Controls
+
+- TXT and Markdown document allowlist.
+- Maximum document size of 100 KiB.
+- Filename and path traversal validation.
+- Strict UTF-8 decoding and control character rejection.
+- Heuristic indirect prompt injection detection.
+- Unicode normalization during security scanning.
+- Bounded document chunking with overlap.
+- SHA-256 document and chunk fingerprints.
+- Model-specific embedding token enforcement.
+- Immutable Hugging Face model revision.
+- Offline model loading.
+- Safetensors weight loading.
+- Remote model code disabled.
+- Embedding dimension and finite-value validation.
+- Dedicated model-specific Qdrant collection.
+- Tenant-scoped deterministic point identifiers.
+- Document version tracking.
+- Pre-write embedding validation.
+- Sanitized application errors.
+- Source filename and character-offset provenance.
+
+### Embedding Model Configuration
+
+- Model: sentence-transformers/all-MiniLM-L6-v2
+- Revision: 1110a243fdf4706b3f48f1d95db1a4f5529b4d41
+- Dimensions: 384
+- Maximum sequence length: 256 tokens
+- Normalized embeddings: enabled
+- Remote code: disabled
+- Local-only loading: enabled
+
+### Vector Database
+
+Collection: knowledge_base_minilm_1110a243_v1
+
+Payload indexes:
+
+- tenant_id
+- document_id
+- document_sha256
+- chunk_sha256
+- classification
+- model_identity
+- chunk_index
+
+The original knowledge_base collection is preserved.
+
+### Verified Test Results
+
+- Secure chunker: 21 automated tests.
+- Document scanner: 27 automated tests.
+- Embedding guard: 26 automated tests.
+- Secure embedding provider: 10 automated tests.
+- Ingestion integration: 34 automated tests.
+- New automated tests: 118.
+- Total regression tests: 241 passed.
+- Regression execution time: 3.49 seconds.
+- Live adversarial ingestion scenarios: 11 passed.
+- Real-model token boundary scenarios: 5 passed.
+- Tenant-scoped retrieval scenarios: 3 passed.
+- Dependency compatibility: no broken requirements.
+
+Two synthetic documents were successfully ingested
+into three vector points across two tenants.
+
+All three stored chunk hashes were verified.
+
+Rejected adversarial documents did not increase
+the database point count.
+
+### OWASP Top 10 for LLM Applications (2025)
+
+This implementation contributes to mitigating:
+
+- LLM01: Prompt Injection.
+- LLM03: Supply Chain.
+- LLM04: Data and Model Poisoning.
+- LLM08: Vector and Embedding Weaknesses.
+- LLM10: Unbounded Consumption.
+
+These controls provide partial mitigation and do not
+constitute complete OWASP compliance.
+
+### Known Limitations
+
+- Prompt injection scanning is heuristic.
+- Tenant identity is not yet authenticated.
+- Classification-based authorization is not implemented.
+- Batch storage is not guaranteed to be transactional.
+- Old document versions remain stored.
+- Duplicate ingestion can overwrite metadata.
+- Model artifacts are not independently authenticated.
+- Dependency vulnerability assessment remains pending.
+- Qdrant uses localhost HTTP for development.
+- Production deployment requires TLS and stronger access controls.
+
+### Running Tests
+
+    python -m pytest -q
+    python -m pip check
+
+### Next Milestone
+
+Day 9 - Secure Retrieval-Augmented Generation (RAG).
